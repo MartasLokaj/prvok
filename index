@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Procvičování - Prvoci 🦠</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 25px;
+            padding: 30px;
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 0.9em;
+        }
+
+        .mode-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .mode-btn {
+            padding: 15px;
+            border: none;
+            border-radius: 15px;
+            background: #f0f0f0;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .mode-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .topic-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .topic-btn {
+            padding: 12px 8px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: all 0.3s;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .topic-btn:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .topic-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .score-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .score-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .question-card {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            min-height: 300px;
+        }
+
+        .question-text {
+            font-size: 1.3em;
+            margin-bottom: 25px;
+            color: #333;
+            line-height: 1.6;
+            font-weight: 500;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            padding: 18px 20px;
+            border: 3px solid #e0e0e0;
+            border-radius: 15px;
+            background: white;
+            cursor: pointer;
+            font-size: 1.05em;
+            transition: all 0.3s;
+            text-align: left;
+            font-weight: 500;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: #667eea;
+            transform: translateX(8px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+
+        .option-btn.correct {
+            background: #4caf50;
+            color: white;
+            border-color: #4caf50;
+        }
+
+        .option-btn.incorrect {
+            background: #f44336;
+            color: white;
+            border-color: #f44336;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        .input-answer {
+            width: 100%;
+            padding: 18px;
+            border: 3px solid #e0e0e0;
+            border-radius: 15px;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+        }
+
+        .input-answer:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .submit-btn, .next-btn, .reset-btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 1.15em;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+            font-weight: 600;
+        }
+
+        .submit-btn:hover, .next-btn:hover, .reset-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .feedback {
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            font-weight: bold;
+            text-align: center;
+            font-size: 1.1em;
+        }
+
+        .feedback.correct {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+
+        .feedback.incorrect {
+            background: #ffcdd2;
+            color: #c62828;
+        }
+
+        /* Flashcard styles */
+        .flashcard-wrapper {
+            perspective: 1500px;
+            margin-bottom: 20px;
+        }
+
+        .flashcard {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .flashcard-front {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .flashcard-back {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-content {
+            font-size: 1.5em;
+            text-align: center;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .flashcard-hint {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-top: 30px;
+        }
+
+        .flashcard-label {
+            font-size: 0.8em;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0.8;
+            margin-bottom: 20px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.6em;
+            }
+
+            .topic-selector {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .question-text {
+                font-size: 1.1em;
+            }
+
+            .score-value {
+                font-size: 1.5em;
+            }
+
+            .flashcard {
+                height: 350px;
+            }
+
+            .flashcard-content {
+                font-size: 1.2em;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .topic-selector {
+                grid-template-columns: 1fr;
+            }
+
+            .mode-selector {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🦠 Prvoci - Procvičování</h1>
+        <p class="subtitle">Interaktivní aplikace pro 8.–9. třídu ZŠ</p>
+
+        <div class="mode-selector">
+            <button class="mode-btn active" onclick="setMode('quiz')">📝 Kvíz</button>
+            <button class="mode-btn" onclick="setMode('flashcards')">🃏 Kartičky</button>
+        </div>
+
+        <div id="topicSelector" class="topic-selector">
+            <button class="topic-btn active" onclick="selectTopic('all')">🌍 Vše</button>
+            <button class="topic-btn" onclick="selectTopic('excavata')">🌱 Excavata</button>
+            <button class="topic-btn" onclick="selectTopic('amoebozoa')">🦠 Amoebozoa</button>
+            <button class="topic-btn" onclick="selectTopic('stramenopiles')">🌊 Stramenopiles</button>
+            <button class="topic-btn" onclick="selectTopic('rhizaria')">🧬 Rhizaria</button>
+            <button class="topic-btn" onclick="selectTopic('alveolata')">☀️ Alveolata</button>
+        </div>
+
+        <div id="quizMode">
+            <div class="score-board">
+                <div class="score-item">
+                    <div class="score-label">Správně</div>
+                    <div class="score-value" id="correctScore">0</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-label">Špatně</div>
+                    <div class="score-value" id="incorrectScore">0</div>
+                </div>
+                <div class="score-item">
+                    <div class="score-label">Otázka</div>
+                    <div class="score-value" id="questionNumber">1</div>
+                </div>
+            </div>
+
+            <div class="question-card" id="questionCard"></div>
+
+            <button class="reset-btn" onclick="resetQuiz()">🔄 Zkusit znovu</button>
+        </div>
+
+        <div id="flashcardMode" class="hidden">
+            <div class="flashcard-wrapper">
+                <div class="flashcard" id="flashcard" onclick="flipCard()">
+                    <div class="flashcard-face flashcard-front">
+                        <div class="flashcard-label">Otázka</div>
+                        <div class="flashcard-content" id="flashcardFront"></div>
+                        <div class="flashcard-hint">👆 Klikni pro zobrazení odpovědi</div>
+                    </div>
+                    <div class="flashcard-face flashcard-back">
+                        <div class="flashcard-label">Odpověď</div>
+                        <div class="flashcard-content" id="flashcardBack"></div>
+                        <div class="flashcard-hint">👆 Klikni pro další kartičku</div>
+                    </div>
+                </div>
+            </div>
+            <button class="next-btn" onclick="nextFlashcard()">➡️ Další kartička</button>
+        </div>
+    </div>
+
+    <script>
+        const questionBank = {
+            excavata: [
+                {
+                    type: 'fill',
+                    question: '🌿 Jak se živí Krásnoočka? (jedním slovem)',
+                    correct: 'fotosyntéza',
+                    keywords: ['fotosynt', 'autotro']
+                },
+                {
+                    type: 'fill',
+                    question: '👁️ Jak se nazývá světločivná skvrna u Krásnoočka?',
+                    correct: 'stigma',
+                    keywords: ['stigm']
+                },
+                {
+                    type: 'yesno',
+                    question: '🌊 Je Krásnoočko součástí planktonu?',
+                    correct: true
+                },
+                {
+                    type: 'fill',
+                    question: '🐛 Ve kterých živočiších žijí Brvitky jako symbionti?',
+                    correct: 'švábi a všekazi',
+                    keywords: ['šváb', 'všekaz']
+                },
+                {
+                    type: 'fill',
+                    question: '🟢 Jakou látku dokážou Brvitky trávit?',
+                    correct: 'celulóza',
+                    keywords: ['celul']
+                },
+                {
+                    type: 'yesno',
+                    question: 'Jsou Brvitky parazitické?',
+                    correct: false
+                },
+                {
+                    type: 'fill',
+                    question: '💤 Jakou nemoc způsobuje Trypanosoma?',
+                    correct: 'spavá nemoc',
+                    keywords: ['spav']
+                },
+                {
+                    type: 'fill',
+                    question: '🌍 Který hmyz přenáší Trypanosomy? (lidový název)',
+                    correct: 'moucha tse-tse',
+                    keywords: ['tse', 'bodalka', 'moucha']
+                },
+                {
+                    type: 'fill',
+                    question: '🔬 Jakým hmyzem se přenášejí Ničivky?',
+                    correct: 'koutule',
+                    keywords: ['koutul']
+                },
+                {
+                    type: 'fill',
+                    question: '💧 V jakém typu vody žije Naegleria fowleri?',
+                    correct: 'sladká voda',
+                    keywords: ['sladk']
+                },
+                {
+                    type: 'fill',
+                    question: '⚠️ Jakou nemoc způsobuje Naegleria? (zkrať na meningoen...)',
+                    correct: 'meningoencefalitida',
+                    keywords: ['meningo', 'encefalit']
+                },
+                {
+                    type: 'choice',
+                    question: '⚠️ Jaká je úmrtnost u meningoencefalitidy způsobené Naeglerií?',
+                    options: ['98%', '50%', '25%', '10%'],
+                    correct: 0
+                },
+                {
+                    type: 'fill',
+                    question: '💩 Které prvoci způsobují nejčastější střevní onemocnění v ČR?',
+                    correct: 'lamblie',
+                    keywords: ['lambl']
+                },
+                {
+                    type: 'fill',
+                    question: '🚺 Jakou nemoc způsobuje Bičenka poševní?',
+                    correct: 'trichomoniáza',
+                    keywords: ['trichomon']
+                },
+                {
+                    type: 'yesno',
+                    question: '⚧️ Jsou muži přenašeči Bičenky poševní?',
+                    correct: true
+                }
+            ],
+            amoebozoa: [
+                {
+                    type: 'fill',
+                    question: '🦶 Pomocí čeho se pohybují Měňavky?',
+                    correct: 'panožky',
+                    keywords: ['panož', 'nož']
+                },
+                {
+                    type: 'yesno',
+                    question: '🧬 Jsou Měňavky primitivní organismy?',
+                    correct: true
+                },
+                {
+                    type: 'fill',
+                    question: '⚠️ Která Měňavka je patogenní (nebezpečná)?',
+                    correct: 'měňavka úplavičná',
+                    keywords: ['úplav']
+                },
+                {
+                    type: 'yesno',
+                    question: 'Je Měňavka velká nepatogenní (neškodná)?',
+                    correct: true
+                },
+                {
+                    type: 'yesno',
+                    question: 'Je Měňavka zubní nepatogenní?',
+                    correct: true
+                }
+            ],
+            stramenopiles: [
+                {
+                    type: 'fill',
+                    question: '🌊 Čeho jsou Rozsivky hlavní složkou?',
+                    correct: 'fytoplankton',
+                    keywords: ['plankton', 'fyto']
+                },
+                {
+                    type: 'yesno',
+                    question: 'Tvoří Rozsivky obrovské množství kyslíku na zemi?',
+                    correct: true
+                },
+                {
+                    type: 'fill',
+                    question: '🌿 V jakém typu vod se hlavně vyskytují Zlativky?',
+                    correct: 'sladké vody',
+                    keywords: ['sladk']
+                },
+                {
+                    type: 'yesno',
+                    question: 'Můžou Zlativky způsobit kožní infekce?',
+                    correct: true
+                },
+                {
+                    type: 'yesno',
+                    question: 'Mají Zlativky chlorofyl?',
+                    correct: true
+                },
+                {
+                    type: 'fill',
+                    question: '🌊 Jak se nazývají lesy tvořené Chaluhy?',
+                    correct: 'kelpové lesy',
+                    keywords: ['kelp']
+                },
+                {
+                    type: 'fill',
+                    question: 'Jaké zahušťovadlo se vyrábí z Chaluh?',
+                    correct: 'alginát',
+                    keywords: ['algin']
+                },
+                {
+                    type: 'yesno',
+                    question: 'Jsou Chaluhy mnohobuněčné?',
+                    correct: true
+                },
+                {
+                    type: 'yesno',
+                    question: 'Mají Chaluhy schopnost fotosyntézy?',
+                    correct: true
+                },
+                {
+                    type: 'fill',
+                    question: '🦔 Který živočich ničí kelpové lesy? (dva slova)',
+                    correct: 'mořští ježci',
+                    keywords: ['ježc', 'ježk']
+                }
+            ],
+            rhizaria: [
+                {
+                    type: 'yesno',
+                    question: '🧬 Žijí Dírkonožci u mořského dna?',
+                    correct: true
+                },
+                {
+                    type: 'fill',
+                    question: 'Z čeho jsou schránky Dírkonožců?',
+                    correct: 'oxid uhličitý',
+                    keywords: ['oxid', 'uhličit']
+                },
+                {
+                    type: 'yesno',
+                    question: 'Jsou schránky Mřížovců křemičité?',
+                    correct: true
+                },
+                {
+                    type: 'fill',
+                    question: 'Jaké bahno tvoří Mřížovci?',
+                    correct: 'radiolariové bahno',
+                    keywords: ['radiolar']
+                },
+                {
+                    type: 'yesno',
+                    question: 'Jsou Mřížovci planktonní organismy?',
+                    correct: true
+                },
+                {
+                    type: 'fill',
+                    question: 'V jakém typu vody žijí Slunivky?',
+                    correct: 'sladká voda',
+                    keywords: ['sladk']
+                }
+            ],
+            alveolata: [
+                {
+                    type: 'yesno',
+                    question: '🐛 Jsou Nálevníci nejdokonaleji vyvinutí prvoci?',
+                    correct: true
+                },
+                {
+                    type: 'fill',
+                    question: '🪶 Čím je pokryto tělo Nálevníků?',
+                    correct: 'brvy',
+                    keywords: ['brv']
+                },
+                {
+                    type: 'fill',
+                    question: '💧 Jak se jmenuje orgán Nálevníků s vylučovací funkcí?',
+                    correct: 'stažitelná vakuola',
+                    keywords: ['vakuol']
+                },
+                {
+                    type: 'choice',
+                    question: 'Kolik jader mají obvykle Nálevníci?',
+                    options: ['2 jádra', '1 jádro', '3 jádra', 'Žádné jádro'],
+                    correct: 0
+                },
+                {
+                    type: 'fill',
+                    question: '🛡️ Z čeho je pancíř některých Obrněnek?',
+                    correct: 'celulóza',
+                    keywords: ['celul']
+                },
+                {
+                    type: 'yesno',
+                    question: 'Jsou Obrněnky vodní organismy?',
+                    correct: true
+                },
+                {
+                    type: 'fill',
+                    question: '🩸 Kdo přenáší Zimničky? (samice...)',
+                    correct: 'samice komára',
+                    keywords: ['komár']
+                },
+                {
+                    type: 'fill',
+                    question: '⚠️ Jakou nemoc přenášejí Zimničky?',
+                    correct: 'malárie',
+                    keywords: ['malár']
+                },
+                {
+                    type: 'yesno',
+                    question: 'Jsou Zimničky parazitické?',
+                    correct: true
+                },
+                {
+                    type: 'fill',
+                    question: '🐇 U kterých hospodářských zvířat způsobují Kokcídie onemocnění?',
+                    correct: 'králíci',
+                    keywords: ['králík', 'králíc']
+                },
+                {
+                    type: 'fill',
+                    question: '🫀 Který orgán poškozují Kokcídie?',
+                    correct: 'játra',
+                    keywords: ['játr']
+                },
+                {
+                    type: 'yesno',
+                    question: '💊 Dá se onemocnění způsobené Kokcídiemi léčit?',
+                    correct: true
+                },
+                {
+                    type: 'fill',
+                    question: '🐱 Kdo je hlavním hostitelem Toxoplasma gondii?',
+                    correct: 'kočky',
+                    keywords: ['kočk']
+                },
+                {
+                    type: 'fill',
+                    question: '🍖 Jak se nejčastěji přenáší Toxoplasma gondii na člověka?',
+                    correct: 'nemyté maso',
+                    keywords: ['maso']
+                },
+                {
+                    type: 'yesno',
+                    question: '⚠️ Manipuluje Toxoplasma gondii s hostitelem?',
+                    correct: true
+                }
+            ]
+        };
+
+        let currentMode = 'quiz';
+        let currentTopic = 'all';
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let correctCount = 0;
+        let incorrectCount = 0;
+        let flashcardIndex = 0;
+        let isFlipped = false;
+
+        function setMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (mode === 'quiz') {
+                document.getElementById('quizMode').classList.remove('hidden');
+                document.getElementById('flashcardMode').classList.add('hidden');
+                resetQuiz();
+            } else {
+                document.getElementById('quizMode').classList.add('hidden');
+                document.getElementById('flashcardMode').classList.remove('hidden');
+                prepareFlashcards();
+                showFlashcard();
+            }
+        }
+
+        function selectTopic(topic) {
+            currentTopic = topic;
+            document.querySelectorAll('.topic-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (currentMode === 'quiz') {
+                resetQuiz();
+            } else {
+                prepareFlashcards();
+                showFlashcard();
+            }
+        }
+
+        function getQuestions() {
+            if (currentTopic === 'all') {
+                return [...questionBank.excavata, ...questionBank.amoebozoa, ...questionBank.stramenopiles, ...questionBank.rhizaria, ...questionBank.alveolata];
+            }
+            return questionBank[currentTopic] || [];
+        }
+
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        function resetQuiz() {
+            correctCount = 0;
+            incorrectCount = 0;
+            currentQuestionIndex = 0;
+            currentQuestions = shuffleArray(getQuestions());
+            updateScore();
+            showQuestion();
+        }
+
+        function updateScore() {
+            document.getElementById('correctScore').textContent = correctCount;
+            document.getElementById('incorrectScore').textContent = incorrectCount;
+            document.getElementById('questionNumber').textContent = currentQuestionIndex + 1;
+        }
+
+        function showQuestion() {
+            if (currentQuestionIndex >= currentQuestions.length) {
+                currentQuestionIndex = 0;
+                currentQuestions = shuffleArray(getQuestions());
+            }
+
+            const question = currentQuestions[currentQuestionIndex];
+            const card = document.getElementById('questionCard');
+            
+            let html = `<div class="question-text">${question.question}</div>`;
+
+            if (question.type === 'choice') {
+                html += '<div class="options">';
+                question.options.forEach((option, index) => {
+                    html += `<button class="option-btn" onclick="checkAnswer(${index})">${option}</button>`;
+                });
+                html += '</div>';
+            } else if (question.type === 'yesno') {
+                html += '<div class="options">';
+                html += '<button class="option-btn" onclick="checkAnswer(true)">✅ Ano</button>';
+                html += '<button class="option-btn" onclick="checkAnswer(false)">❌ Ne</button>';
+                html += '</div>';
+            } else if (question.type === 'fill') {
+                html += '<input type="text" class="input-answer" id="fillAnswer" placeholder="Napiš odpověď..." onkeypress="if(event.key===\'Enter\') checkFillAnswer()">';
+                html += '<button class="submit-btn" onclick="checkFillAnswer()">Odeslat odpověď</button>';
+            }
+
+            card.innerHTML = html;
+            updateScore();
+            
+            // Focus on input if it's a fill question
+            if (question.type === 'fill') {
+                setTimeout(() => document.getElementById('fillAnswer')?.focus(), 100);
+            }
+        }
+
+        function checkAnswer(answer) {
+            const question = currentQuestions[currentQuestionIndex];
+            const isCorrect = answer === question.correct;
+            
+            if (isCorrect) {
+                correctCount++;
+            } else {
+                incorrectCount++;
+            }
+
+            const buttons = document.querySelectorAll('.option-btn');
+            buttons.forEach((btn, index) => {
+                btn.disabled = true;
+                if ((question.type === 'choice' && index === question.correct) || 
+                    (question.type === 'yesno' && ((index === 0 && question.correct) || (index === 1 && !question.correct)))) {
+                    btn.classList.add('correct');
+                }
+                if ((question.type === 'choice' && index === answer && !isCorrect) ||
+                    (question.type === 'yesno' && ((index === 0 && answer === true && !isCorrect) || (index === 1 && answer === false && !isCorrect)))) {
+                    btn.classList.add('incorrect');
+                }
+            });
+
+            showFeedback(isCorrect);
+            
+            setTimeout(() => {
+                currentQuestionIndex++;
+                showQuestion();
+            }, 2000);
+        }
+
+        function checkFillAnswer() {
+            const input = document.getElementById('fillAnswer');
+            const answer = input.value.toLowerCase().trim();
+            const question = currentQuestions[currentQuestionIndex];
+            
+            let isCorrect = false;
+            if (question.keywords) {
+                isCorrect = question.keywords.some(keyword => answer.includes(keyword.toLowerCase()));
+            } else {
+                isCorrect = answer === question.correct.toLowerCase();
+            }
+
+            if (isCorrect) {
+                correctCount++;
+            } else {
+                incorrectCount++;
+            }
+
+            input.disabled = true;
+            input.style.borderColor = isCorrect ? '#4caf50' : '#f44336';
+            input.style.background = isCorrect ? '#c8e6c9' : '#ffcdd2';
+            
+            showFeedback(isCorrect, question.correct);
+
+            setTimeout(() => {
+                currentQuestionIndex++;
+                showQuestion();
+            }, 2500);
+        }
+
+        function showFeedback(isCorrect, correctAnswer = '') {
+            const card = document.getElementById('questionCard');
+            const feedbackDiv = document.createElement('div');
+            feedbackDiv.className = `feedback ${isCorrect ? 'correct' : 'incorrect'}`;
+            feedbackDiv.textContent = isCorrect ? '✅ Správně! Výborně!' : `❌ Špatně! Správná odpověď: ${correctAnswer}`;
+            card.appendChild(feedbackDiv);
+        }
+
+        function prepareFlashcards() {
+            currentQuestions = shuffleArray(getQuestions());
+            flashcardIndex = 0;
+        }
+
+        function showFlashcard() {
+            if (flashcardIndex >= currentQuestions.length) {
+                flashcardIndex = 0;
+                currentQuestions = shuffleArray(getQuestions());
+            }
+
+            const question = currentQuestions[flashcardIndex];
+            const flashcard = document.getElementById('flashcard');
+            flashcard.classList.remove('flipped');
+            isFlipped = false;
+
+            document.getElementById('flashcardFront').innerHTML = question.question;
+            
+            let answer = '';
+            if (question.type === 'choice') {
+                answer = question.options[question.correct];
+            } else if (question.type === 'yesno') {
+                answer = question.correct ? '✅ Ano' : '❌ Ne';
+            } else if (question.type === 'fill') {
+                answer = question.correct;
+            }
+            
+            document.getElementById('flashcardBack').innerHTML = answer;
+        }
+
+        function flipCard() {
+            const flashcard = document.getElementById('flashcard');
+            if (!isFlipped) {
+                flashcard.classList.add('flipped');
+                isFlipped = true;
+            } else {
+                nextFlashcard();
+            }
+        }
+
+        function nextFlashcard() {
+            flashcardIndex++;
+            if (flashcardIndex >= currentQuestions.length) {
+                flashcardIndex = 0;
+                currentQuestions = shuffleArray(getQuestions());
+            }
+            showFlashcard();
+        }
+
+        // Initialize
+        resetQuiz();
+    </script>
+</body>
+</html>
